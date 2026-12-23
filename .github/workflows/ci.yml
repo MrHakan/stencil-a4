@@ -4,10 +4,11 @@ on:
   pull_request:
   push:
     branches-ignore: [main]
+  workflow_call: # pages.yml runs the same checks before it deploys
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # the newest image the pinned Playwright supports
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,6 +16,6 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       - run: npm test
+      - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

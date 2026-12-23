@@ -1,11 +1,11 @@
 {
   "name": "stencil-a4",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "Browser-based stencil designer that tiles real-size artwork onto A4 pages.",
+  "description": "Turns lettering into real-size stencils on A4 sheets: bridges, nesting, cut and join guides, PDF and SVG.",
   "scripts": {
-    "test": "node --test tests/core.test.js",
-    "test:e2e": "node --test tests/e2e.test.js"
+    "test": "node --test tests/geometry.test.js tests/fontfile.test.js tests/layout.test.js tests/output.test.js",
+    "test:e2e": "node --test --test-concurrency=1 tests/e2e.test.js"
   },
   "devDependencies": {
     "playwright": "1.56.1"
