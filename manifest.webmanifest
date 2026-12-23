@@ -1,0 +1,14 @@
+{
+  "name": "Stencil Maker",
+  "short_name": "Stencil",
+  "description": "Yazını gerçek ölçüsünde A4 sayfalara böler; köprüleri ekler, birleştirme çizgilerini basar.",
+  "lang": "tr",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#e6e9e3",
+  "theme_color": "#1f6153",
+  "icons": [
+    { "src": "assets/icon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "assets/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any maskable" }
+  ]
+}

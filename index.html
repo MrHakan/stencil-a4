@@ -2,168 +2,165 @@
 <html lang="tr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101920">
-  <meta name="description" content="Gerçek ölçekte stencil tasarla, A4 sayfalara böl, hizalama kılavuzlarıyla yazdır.">
-  <title>Stencil Maker — A4 Şablon Tasarımcısı</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1f6153">
+  <meta name="description" content="Yazını gerçek ölçüsünde A4 sayfalara böler; köprüleri ekler, birleştirme çizgilerini basar.">
+  <title>Stencil Maker: gerçek ölçekte A4 şablon</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/type.css">
   <link rel="stylesheet" href="css/app.css">
-  <style id="dynamicPrintStyle"></style>
+  <style id="pageRule"></style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">S/</div>
-      <div><div class="brand-title">Stencil Maker</div><div class="brand-sub">A4 gerçek ölçekte şablon hazırlayıcı</div></div>
-    </div>
-    <div class="top-actions">
-      <div class="top-note"><span class="dot"></span><span id="saveStatus">Otomatik kaydediliyor</span></div>
-      <button class="button dark" id="exportSvgBtn" type="button" title="Taslağı gerçek ölçekte SVG indir" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>SVG indir
-      </button>
-      <button class="button primary" id="printBtn" type="button" disabled>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 8V3h10v5M6 17H4V9h16v8h-2M7 14h10v7H7z"/><path d="M17 11h.01"/></svg>Yazdır / PDF
-      </button>
-    </div>
-  </header>
-
-  <main class="app-shell" id="appRoot">
-    <aside class="sidebar">
-      <section class="card">
-        <div class="card-head"><span class="step">01</span><div class="card-title">Yazı ve stencil fontu</div><span class="card-kicker">İçerik</span></div>
-        <div class="card-body">
-          <div class="field">
-            <div class="label-row"><label for="textInput">Şablon metni</label><span class="hint" id="lineCount">1 satır</span></div>
-            <textarea class="textarea" id="textInput" spellcheck="false" maxlength="500" placeholder="Örn. ADVANTAGE SPRING">ADVANTAGE SPRING</textarea>
-          </div>
-          <div class="field">
-            <div class="label-row"><span class="field-label">Satır düzeni</span></div>
-            <div class="segment" id="lineModeSeg" role="group" aria-label="Satır düzeni"><button type="button" data-value="single" class="active">Tek satır</button><button type="button" data-value="multi">Çok satır</button></div>
-          </div>
-          <div class="field">
-            <div class="label-row"><label for="fontSelect">Stencil yazı karakteri</label><span class="hint">6 gömülü stencil + kendi fontun</span></div>
-            <div class="font-row">
-              <select class="select" id="fontSelect" aria-label="Stencil yazı karakteri">
-                <option value="usaaf">USAAF Stencil</option>
-              </select>
-              <button class="button small quiet" id="fontUploadBtn" type="button">Font yükle</button>
-              <input id="fontFile" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2">
-            </div>
-            <div class="font-status" id="fontStatus"><span class="status-mark">✓</span><span>Font kontrol ediliyor…</span></div>
-            <p class="font-help">USAAF fontunu <a href="https://www.dafont.com/usaaf-stencil.font" target="_blank" rel="noopener">buradan</a> indirip yükleyebilirsin. Bilgisayarda yüklüyse otomatik algılanır.</p>
-          </div>
-          <div class="two-col">
-            <div class="field"><div class="label-row"><label for="weightSelect">Kalınlık</label></div><select class="select" id="weightSelect"><option value="400">Normal</option><option value="700">Kalın</option></select></div>
-            <div class="field"><div class="label-row"><label for="alignSelect">Hizalama</label></div><select class="select" id="alignSelect"><option value="center">Ortala</option><option value="left">Sola yasla</option><option value="right">Sağa yasla</option></select></div>
-          </div>
+  <main class="app">
+    <section class="mat" id="mat" aria-label="Kesim altlığı: sayfaların önizlemesi">
+      <div class="mat-tools">
+        <div class="switch" role="group" aria-label="Görünüm" id="viewSwitch">
+          <button type="button" data-view="plate" aria-pressed="true">Birleşik</button>
+          <button type="button" data-view="sheets" aria-pressed="false">Sayfalar</button>
         </div>
-      </section>
-
-      <section class="card">
-        <div class="card-head"><span class="step">02</span><div class="card-title">Gerçek tasarım ölçüsü</div><span class="card-kicker">1:1</span></div>
-        <div class="card-body">
-          <div class="unit-line field">
-            <div class="two-col">
-              <div><div class="label-row"><label for="widthInput">Genişlik</label></div><div class="split-input"><input class="input" id="widthInput" type="number" min="1" max="100000" step="1"><span class="suffix unitSuffix">mm</span></div></div>
-              <div><div class="label-row"><label for="heightInput">Yükseklik</label></div><div class="split-input"><input class="input" id="heightInput" type="number" min="1" max="100000" step="1"><span class="suffix unitSuffix">mm</span></div></div>
-            </div>
-            <div><div class="label-row"><label for="unitSelect">Birim</label></div><select class="select" id="unitSelect"><option value="mm">mm</option><option value="cm" selected>cm</option><option value="in">inç</option></select></div>
-          </div>
-          <div class="two-col">
-            <div class="field"><div class="label-row"><label for="textInset">Yazı iç payı</label><span class="hint">tasarım kenarı</span></div><div class="split-input"><input class="input" id="textInset" type="number" min="0" max="500" step="1"><span class="suffix">mm</span></div></div>
-            <div class="field"><div class="label-row"><label for="letterSpacing">Harf aralığı</label></div><div class="split-input"><input class="input" id="letterSpacing" type="number" min="-5" max="20" step="0.5"><span class="suffix">mm</span></div></div>
-          </div>
-          <div class="field"><div class="label-row"><label for="lineSpacing">Satır aralığı</label><span class="hint" id="lineSpacingValue">100%</span></div><input class="input" id="lineSpacing" type="range" min="80" max="150" step="1" value="100" style="padding:0 3px;accent-color:var(--teal)"></div>
-          <div class="preset-row"><button class="preset" type="button" data-size="300,60">30 × 6 cm</button><button class="preset" type="button" data-size="600,120">60 × 12 cm</button><button class="preset" type="button" data-size="1000,200">100 × 20 cm</button><button class="preset" type="button" data-size="1000,300">100 × 30 cm</button></div>
-          <p class="note">Bu ölçü, çıktının tamamının dış ölçüsüdür. Font bu alanın içine oranı bozulmadan sığdırılır; baskıda ölçek otomatik küçültülmez.</p>
+        <div class="zoom" role="group" aria-label="Yakınlaştırma">
+          <button type="button" id="zoomOut" aria-label="Uzaklaştır">−</button>
+          <button type="button" id="zoomFit" title="Sığdır (0)"><span id="zoomValue">100</span>%</button>
+          <button type="button" id="zoomIn" aria-label="Yakınlaştır">+</button>
         </div>
-      </section>
-
-      <section class="card">
-        <div class="card-head"><span class="step">03</span><div class="card-title">A4 döşeme ve paylar</div><span class="card-kicker">Kağıt</span></div>
-        <div class="card-body">
-          <div class="two-col field">
-            <div><div class="label-row"><label for="orientation">A4 yönü</label></div><select class="select" id="orientation"><option value="portrait">Dikey · 210 × 297 mm</option><option value="landscape">Yatay · 297 × 210 mm</option></select></div>
-            <div><div class="label-row"><label for="outputMode">Sayfa düzeni</label></div><select class="select" id="outputMode"><option value="tile">Gerekli A4'lere böl</option><option value="single">Tek A4 sayfası</option></select></div>
-          </div>
-          <div class="two-col field">
-            <div><div class="label-row"><label for="pageMargin">Güvenli kenar payı</label></div><div class="split-input"><input class="input" id="pageMargin" type="number" min="0" max="50" step="1"><span class="suffix">mm</span></div></div>
-            <div><div class="label-row"><label for="overlap">Birleşim bindirmesi</label></div><div class="split-input"><input class="input" id="overlap" type="number" min="0" max="100" step="1"><span class="suffix">mm</span></div></div>
-          </div>
-          <div class="field">
-            <div class="label-row"><span class="field-label">Görünüm</span></div>
-            <div class="segment" id="inkModeSeg" role="group" aria-label="Görünüm"><button type="button" data-value="solid" class="active">Dolu stencil</button><button type="button" data-value="outline">İçi boş kontur</button></div>
-          </div>
-          <div class="check-list">
-            <label class="check"><input id="showLabels" type="checkbox" checked><span>Sayfa kodları (A1, A2, B1…)</span></label>
-            <label class="check"><input id="showGuides" type="checkbox" checked><span>Hizalama ve kesim kılavuzları</span></label>
-            <label class="check"><input id="showRuler" type="checkbox" checked><span>İlk sayfaya 100 mm kontrol çizgisi</span></label>
-            <label class="check"><input id="showOverlap" type="checkbox" checked><span>Birleştirme kılavuzları: ✂ kesim çizgisi, hizalama çizgisi ve hedef işaretleri</span></label>
-            <label class="check"><input id="includeMap" type="checkbox" checked><span>Baskının başına birleştirme haritası sayfası ekle</span></label>
-          </div>
-          <p class="note"><b>Birleştirme:</b> her sayfayı sol/üst kenarındaki kırmızı <b>✂</b> çizgisinden kes, kesilen kenarı komşu sayfadaki mavi çizgiye oturt ve bindirme şeridindeki hedefleri üst üste getir. Varsayılan bindirme 15 mm (10–20 mm önerilir). Güvenli kenar payı yazıcının basamadığı kâğıt kenarını dışarıda bırakır.</p>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="card-head"><span class="step">04</span><div class="card-title">Çıktı ve kontrol</div><span class="card-kicker">Baskı</span></div>
-        <div class="card-body">
-          <div class="two-col">
-            <button class="button primary" id="printBtnSide" type="button" disabled>Yazdır / PDF kaydet</button>
-            <button class="button" id="resetBtn" type="button">Taslağı sıfırla</button>
-          </div>
-          <p class="note">Yazdır penceresinde A4, kenar boşluğu <b>Yok</b> ve ölçek <b>%100 / Gerçek boyut</b> seç. Tarayıcı üstbilgi ve altbilgilerini kapat. İlk sayfadaki 100 mm çizgiyi cetvelle ölçerek ölçeği doğrula.</p>
-        </div>
-      </section>
-    </aside>
-
-    <section class="workspace">
-      <div class="warning" id="warningBox" role="status" aria-live="polite"></div>
-      <div class="summary-strip">
-        <div class="metric"><div class="metric-label">Tasarım dış ölçüsü</div><div class="metric-value" id="metricSize">—</div></div>
-        <div class="metric"><div class="metric-label">A4 sayfa</div><div class="metric-value accent" id="metricPages">—</div></div>
-        <div class="metric"><div class="metric-label">Döşeme</div><div class="metric-value" id="metricGrid">—</div></div>
-        <div class="metric"><div class="metric-label">Harf yüksekliği</div><div class="metric-value" id="metricFont">—</div></div>
       </div>
-
-      <section class="preview-card">
-        <div class="preview-head">
-          <div class="preview-name"><strong>Canlı önizleme</strong><span id="previewSub">Tüm yerleşim</span></div>
-          <div class="preview-tools">
-            <div class="preview-toggle" id="previewMode"><button class="active" type="button" data-value="full">Tüm yerleşim</button><button type="button" data-value="page">Seçili A4</button></div>
-            <button class="icon-btn" type="button" id="zoomOut" aria-label="Önizlemeyi küçült">−</button><span class="zoom-value" id="zoomValue" aria-live="polite">100%</span><button class="icon-btn" type="button" id="zoomIn" aria-label="Önizlemeyi büyüt">+</button><button class="icon-btn" type="button" id="zoomFit" aria-label="Önizlemeyi sığdır">Sığdır</button>
-          </div>
-        </div>
-        <div class="preview-stage" id="previewStage"><div class="preview-empty">Önizleme hazırlanıyor…</div></div>
-        <div class="preview-caption">
-          <div class="legend"><span class="legend-item"><i class="legend-line"></i>A4 döşeme sınırı</span><span class="legend-item"><i class="legend-outline"></i>Tasarım sınırı</span><span class="legend-item"><i class="legend-cut"></i>✂ Kesim çizgisi</span><span class="legend-item"><i class="legend-align"></i>Hizalama çizgisi</span><span id="scaleCaption">Ekran önizlemesi ölçekli gösterilir; baskı 1:1 kalır.</span></div>
-          <div class="page-navigation" role="group" aria-label="A4 sayfa gezintisi">
-            <button class="icon-btn" id="previousPage" type="button" aria-label="Önceki A4 sayfası" disabled>←</button>
-            <span id="selectedPageCaption" aria-live="polite">Sayfa A1</span>
-            <button class="icon-btn" id="nextPage" type="button" aria-label="Sonraki A4 sayfası" disabled>→</button>
-          </div>
-        </div>
-      </section>
-
-      <section class="pages-card">
-        <div class="pages-head"><strong>A4 sayfaları</strong><span id="pageListCaption">Sayfaya tıklayarak önizlemeyi seç</span></div>
-        <div class="thumb-list" id="thumbList"><div class="thumb-empty">Sayfa önizlemeleri hazırlanıyor…</div></div>
-      </section>
-      <div class="footer-note">Kontur görünümü görsel bir çıktı stilidir; kesilecek stencil köprüleri seçilen stencil fontunun kendi çiziminden gelir.</div>
+      <div class="sheet-bar" id="sheetBar" hidden>
+        <button type="button" id="previousSheet" aria-label="Önceki sayfa">‹</button>
+        <span id="sheetName" aria-live="polite"></span>
+        <button type="button" id="nextSheet" aria-label="Sonraki sayfa">›</button>
+        <button type="button" class="wide" id="printOne">Yalnız bu sayfayı yazdır</button>
+      </div>
+      <p class="mat-empty" id="matEmpty" hidden></p>
     </section>
+
+    <div class="panel">
+      <form id="controls" autocomplete="off">
+        <header class="brand">
+          <h1 id="brand">Stencil Maker</h1>
+          <p>Yazını gerçek ölçüsünde A4 sayfalara böler.</p>
+        </header>
+
+        <section class="group">
+          <div class="head"><label for="text">Yazı</label><span class="aside">Yeni satır için Enter</span></div>
+          <textarea id="text" rows="2" maxlength="500" spellcheck="false" placeholder="Kesilecek yazı"></textarea>
+          <div class="switch" role="group" aria-label="Satır hizası" data-choice="align" id="alignRow" hidden>
+            <button type="button" value="left">Sola</button><button type="button" value="center">Ortaya</button><button type="button" value="right">Sağa</button>
+          </div>
+        </section>
+
+        <section class="group">
+          <div class="head"><h2 id="fontTitle">Harf</h2>
+            <label class="tick" id="boldRow"><input type="checkbox" id="bold"> Kalın</label></div>
+          <div class="faces" id="faces" role="radiogroup" aria-labelledby="fontTitle"></div>
+          <div class="own">
+            <button type="button" class="plain" id="fontPick">Font dosyası ekle</button>
+            <button type="button" class="plain" id="fontLocal" hidden>Bilgisayardakilerden seç</button>
+            <button type="button" class="plain" id="fontDrop" hidden>Eklenen fontu kaldır</button>
+            <input type="file" id="fontFile" accept=".ttf,.otf,.woff,font/ttf,font/otf,font/woff" hidden>
+          </div>
+          <p class="say" id="fontSay" role="status"></p>
+        </section>
+
+        <section class="group">
+          <div class="head"><h2>Ölçü</h2>
+            <div class="switch small" role="group" aria-label="Birim" data-choice="unit">
+              <button type="button" value="mm">mm</button><button type="button" value="cm">cm</button><button type="button" value="in">inç</button>
+            </div></div>
+          <div class="switch" role="group" aria-label="Neye göre" data-choice="sizeBy">
+            <button type="button" value="box">Dış ölçüyü ver</button><button type="button" value="letter">Harf boyunu ver</button>
+          </div>
+          <div class="pair" id="boxFields">
+            <label class="field"><span>Genişlik</span><span class="entry"><input id="width" inputmode="decimal" data-length><i data-unit></i></span></label>
+            <label class="field"><span>Yükseklik</span><span class="entry"><input id="height" inputmode="decimal" data-length><i data-unit></i></span></label>
+          </div>
+          <div class="pair" id="letterFields">
+            <label class="field"><span>Büyük harf boyu</span><span class="entry"><input id="letterHeight" inputmode="decimal" data-length><i data-unit></i></span></label>
+          </div>
+          <div class="chips" id="sizeChips"></div>
+          <p class="say" id="sizeSay"></p>
+          <button type="button" class="plain" id="trim" hidden>Boş payı at</button>
+          <div class="pair">
+            <label class="field"><span>Kenar boşluğu</span><span class="entry"><input id="inset" inputmode="decimal" data-mm><i>mm</i></span></label>
+            <label class="field"><span>Harf aralığı <output id="letterSpacingValue"></output></span><input id="letterSpacing" type="range" min="-10" max="60" step="1"></label>
+          </div>
+          <label class="field" id="lineRow"><span>Satır aralığı <output id="lineSpacingValue"></output></span><input id="lineSpacing" type="range" min="80" max="200" step="1"></label>
+        </section>
+
+        <section class="group">
+          <div class="head"><h2>Köprüler</h2><label class="tick"><input type="checkbox" id="bridges"> Gerekirse ekle</label></div>
+          <p class="say" id="bridgeSay" role="status"></p>
+          <label class="field" id="bridgeRow"><span>Köprü genişliği <output id="bridgeWidthValue"></output></span><input id="bridgeWidth" type="range" min="2" max="20" step="1"></label>
+        </section>
+
+        <section class="group">
+          <div class="head"><h2>Baskı</h2></div>
+          <div class="switch" role="group" aria-label="Harflerin içi" data-choice="ink">
+            <button type="button" value="solid">Dolu</button><button type="button" value="light">Açık gri</button><button type="button" value="outline">Yalnız çizgi</button>
+          </div>
+          <p class="say">Açık gri ve çizgi, toneri korur; kesim yeri aynıdır.</p>
+        </section>
+
+        <section class="group">
+          <details id="paper">
+            <summary>Kâğıt ve birleştirme<span id="paperSay"></span></summary>
+            <div class="switch" role="group" aria-label="A4 yönü" data-choice="orientation">
+              <button type="button" value="auto">Otomatik</button><button type="button" value="portrait">Dikey</button><button type="button" value="landscape">Yatay</button>
+            </div>
+            <div class="pair">
+              <label class="field"><span>Yazıcı payı</span><span class="entry"><input id="margin" inputmode="decimal" data-mm><i>mm</i></span></label>
+              <label class="field"><span>Bindirme</span><span class="entry"><input id="overlap" inputmode="decimal" data-mm><i>mm</i></span></label>
+            </div>
+            <p class="say">Yazıcı payı, yazıcının basamadığı kenardır. Bindirme, komşu parçaların üst üste gelen şerididir; 10–20 mm rahat çalışır.</p>
+            <label class="tick"><input type="checkbox" id="guides"> Kesim ve hizalama çizgilerini bas</label>
+            <label class="tick"><input type="checkbox" id="cover"> Birleştirme planını ekle: yer varsa sayfada, yoksa kapakta</label>
+          </details>
+        </section>
+
+        <p class="fine">Taslağın ve eklediğin font yalnız bu tarayıcıda durur. <button type="button" class="plain" id="reset">Baştan başla</button></p>
+      </form>
+
+      <footer class="actions">
+        <p id="summary" role="status"></p>
+        <div class="nest"><label class="tick" title="Parçaları kâğıda alt alta dizer, boş yerleri basmaz"><input type="checkbox" id="nest"> Verimli yerleşim</label><span id="nestSay" role="status"></span></div>
+        <div class="buttons">
+          <button type="button" class="primary" id="savePdf">PDF indir</button>
+          <button type="button" id="print">Yazdır</button>
+          <button type="button" id="saveSvg" title="Tek parça, gerçek ölçekte çizgiler: plotter ve lazer kesici için">SVG</button>
+        </div>
+      </footer>
+    </div>
   </main>
 
-
+  <dialog id="localFonts" aria-labelledby="localTitle">
+    <form method="dialog">
+      <div class="head"><h2 id="localTitle">Bilgisayardaki fontlar</h2><button class="plain" value="cancel">Kapat</button></div>
+      <input id="localFilter" type="search" placeholder="Ada göre süz" aria-label="Ada göre süz">
+      <div class="local-list" id="localList"></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden><span></span><button type="button" class="plain" hidden></button></div>
+  <div class="drop" id="drop" hidden>Fontu bırak</div>
   <div id="printRoot" aria-hidden="true"></div>
 
-  <script src="js/font-registry.js"></script>
-  <script src="fonts/catalog.js"></script>
-  <script src="fonts/blackops.js"></script>
-  <script src="fonts/bigshoulders.js"></script>
-  <script src="fonts/saira.js"></script>
-  <script src="fonts/sticknobills.js"></script>
-  <script src="fonts/emblema.js"></script>
-  <script src="fonts/stardos.js"></script>
-  <script src="js/core.js"></script>
-  <script src="js/app.js"></script>
+  <script defer src="js/path.js"></script>
+  <script defer src="js/plate.js"></script>
+  <script defer src="js/face.js"></script>
+  <script defer src="js/fontfile.js"></script>
+  <script defer src="js/layout.js"></script>
+  <script defer src="js/sheets.js"></script>
+  <script defer src="js/output.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/mat.js"></script>
+  <script defer src="fonts/nationalpark.js"></script>
+  <script defer src="fonts/blackops.js"></script>
+  <script defer src="fonts/bigshoulders.js"></script>
+  <script defer src="fonts/saira.js"></script>
+  <script defer src="fonts/sticknobills.js"></script>
+  <script defer src="fonts/emblema.js"></script>
+  <script defer src="fonts/stardos.js"></script>
+  <script defer src="js/app.js"></script>
 </body>
 </html>
